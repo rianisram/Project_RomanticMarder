@@ -1,0 +1,181 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+// schema.prisma
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id          Int       @id @default(autoincrement())
+  email       String    @unique
+  password    String
+  name        String?
+  lastName    String?
+  role        Role      @default(CUSTOMER)
+  addresses   Address[]
+  orders      Order[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  isVerified Boolean  @default(false)
+  token     Token[]
+  
+}
+
+model Address {
+  id        Int     @id @default(autoincrement())
+  user      User    @relation(fields: [userId], references: [id])
+  userId    Int
+  label     String? // "Rumah", "Kantor"
+  street    String
+  city      String
+  province  String
+  postal    String
+  createdAt DateTime @default(now())
+  order    Order[]
+}
+
+model Category {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  slug      String   @unique
+  products  Product[]
+  createdAt DateTime @default(now())
+}
+
+model Product {
+  id          Int         @id @default(autoincrement())
+  name        String
+  slug        String      @unique
+  description String?
+  price       Float
+  colors      String?
+  sku         String?     @unique
+  stock       Int         @default(0)
+  isActive    Boolean     @default(true) // 👈 TAMBAHKAN INI
+  images      ProductImage[]
+  sizes       ProductSize[]
+  category    Category?   @relation(fields: [categoryId], references: [id])
+  categoryId  Int?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  orderItems  OrderItem[]
+}
+
+
+model ProductImage {
+  id        Int     @id @default(autoincrement())
+  url       String
+  product   Product @relation(fields: [productId], references: [id])
+  productId Int
+}
+
+model ProductSize {
+  id        Int     @id @default(autoincrement())
+  label     String  // S, M, L, XL
+  stock     Int
+  product   Product @relation(fields: [productId], references: [id])
+  productId Int
+}
+
+model Order {
+  id             Int          @id @default(autoincrement())
+  orderNumber    String       @unique
+  user           User?        @relation(fields: [userId], references: [id])
+  userId         Int?
+  items          OrderItem[]
+  subtotal       Float
+  shippingCost   Float
+  total          Float
+  paymentMethod  PaymentMethod
+  paymentStatus  PaymentStatus @default(PENDING)
+  shippingStatus ShippingStatus @default(PENDING)
+  courier        String?       // e.g. "JNE", "J&T"
+  service        String?       // e.g. "REG", "ECO"
+  trackingNumber String?
+  address        Address?      @relation(fields: [addressId], references: [id])
+  addressId      Int?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  payment        Payment?
+  resi           String?
+  customerName    String?      
+  customerPhone   String?
+  customerAddress String?
+}
+
+model OrderItem {
+  id        Int     @id @default(autoincrement())
+  order     Order   @relation(fields: [orderId], references: [id])
+  orderId   Int
+  product   Product @relation(fields: [productId], references: [id])
+  productId Int
+  size     String?
+ 
+  price     Float
+  quantity  Int
+}
+
+model Payment {
+  id           Int       @id @default(autoincrement())
+  order        Order     @relation(fields: [orderId], references: [id])
+  orderId      Int       @unique
+  provider     String    // "Midtrans" / "Xendit"
+  providerId   String?   // id returned by provider
+  channel      String?   // "VA", "EWALLET", "CARD"
+  status       PaymentStatus
+  amount       Float
+  paidAt       DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+model Token {
+  id        Int      @id @default(autoincrement())
+  token     String   @unique
+  type      String
+  expiresAt DateTime
+
+  user      User     @relation(fields: [userId], references: [id])
+  userId    Int
+
+  createdAt DateTime @default(now())
+}
+
+
+enum Role {
+  ADMIN
+  CUSTOMER
+}
+
+enum PaymentMethod {
+  VA
+  EWALLET
+  CARD
+  COD
+  TRANSFER
+  MIDTRANS
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+  SHIPPED
+}
+
+enum ShippingStatus {
+  PENDING
+  PACKING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}

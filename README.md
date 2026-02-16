@@ -1,36 +1,82 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Romantic Marder | Full-Stack E-Commerce Platform
 
-## Getting Started
+![Banner Image](public/assets/Banner1.png)
+![Banner Image](public/assets/Banner2.png)
 
-First, run the development server:
+## 📖 Overview
+**Romantic Marder** adalah platform e-commerce fashion modern yang dibangun untuk menangani transaksi jual-beli pakaian dengan performa tinggi. Proyek ini dikembangkan dengan pendekatan **Full-Stack** menggunakan **Next.js 14 (App Router)** untuk memastikan SEO yang optimal dan pengalaman pengguna yang lancar.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Website ini mencakup fitur manajemen produk, keranjang belanja (cart) dengan logic varian (warna atau ukuran), autentikasi user, serta integrasi pembayaran otomatis menggunakan **Midtrans Gateway**.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+🔗 **Live Demo Website:** [https://drive.google.com/drive/folders/16HB4-2UJfFlt7N1SWPqT4aKAbLgd_Cg8?usp=sharing](https://drive.google.com/drive/folders/16HB4-2UJfFlt7N1SWPqT4aKAbLgd_Cg8?usp=sharing)
+💻 **Repository:** [https://github.com/rianisram/Project_RomanticMarder.git](https://github.com/rianisram/Project_RomanticMarder.git)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 🛠 Tech Stack
 
-## Learn More
+### Frontend
+* **Framework:** Next.js 15 (App Router, Server Components)
+* **Language:** TypeScript
+* **Styling:** Tailwind CSS
+* **State Management:** React Hooks & Local Storage (untuk Cart)
 
-To learn more about Next.js, take a look at the following resources:
+### Backend & Database
+* **Database:** MySQL
+* **ORM:** Prisma
+* **API:** Next.js API Routes
+* **Payment Gateway:** Midtrans Snap Integration
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## ✨ Fitur Unggulan
 
-## Deploy on Vercel
+### 1. Dynamic Product Catalog
+Menggunakan **Server-Side Rendering (SSR)** untuk mengambil data produk dari database MySQL. Halaman detail produk (`/product/[id]`) dirender di server untuk kecepatan dan SEO.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### 2. Advanced Cart System
+Fitur keranjang belanja yang kompleks di mana user dapat memilih varian spesifik:
+* Logic penanganan **Warna** dan **Ukuran** (Size) yang dinamis.
+* Penyimpanan data keranjang persisten menggunakan **Local Storage**.
+* Validasi stok real-time (Tersedia/Habis).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### 3. Secure Checkout & Payment
+Integrasi penuh dengan **Midtrans Payment Gateway**.
+* User mendapatkan ID Order unik (Seperti: `ORD-1768...`).
+* Status pembayaran (Pending/Success/Failed) terupdate otomatis.
+
+### 4. Admin & Database Management
+* Skema database relasional yang kuat (User -> Orders -> OrderItems).
+* Manajemen data user dan produk via API admin.
+
+---
+
+## 📸 Screenshots
+
+| Product Detail | Shopping Cart |
+|:---:|:---:|
+| ![Product Detail](public/assets/DetailProduct.png) | ![Cart Page](public/assets/Cart.png) |
+| *Menampilkan varian warna & status stok* | *Logic kalkulasi harga & quantity* |
+
+| Checkout Process | Database Schema |
+|:---:|:---:|
+| ![Checkout](public/assets/Checkout.png) | ![MySQL Workbench](public/assets/mysql_workbench.png) |
+| *Integrasi Midtrans* | *Relasi Tabel Prisma* |
+
+---
+
+## 🧠 Tantangan & Pembelajaran (Technical Challenges)
+
+Selama pengembangan, salah satu tantangan terbesar adalah **State Management pada Keranjang Belanja**.
+* **Masalah:** Mengelola item yang sama tetapi memiliki varian berbeda (contoh: Kaos Putih Size S vs Kaos Putih Size M).
+* **Solusi:** Membuat logika custom pada `ClientActions` dan `CartItem` untuk memvalidasi uniknya kombinasi `productId + color + size`, bukan hanya `productId` saja.
+
+Tantangan lainnya adalah menangani **Relasi Database (Foreign Key Constraints)** saat menghapus data user atau order di MySQL, yang diatasi dengan struktur `ON DELETE CASCADE` atau manajemen query yang tepat di Prisma.
+
+---
+
+## 🚀 Cara Menjalankan Project (Run Locally)
+
+1. **Clone repository**
+   ```bash
+   git clone [https://github.com/rianisram/Project_RomanticMarder.git](https://github.com/rianisram/Project_RomanticMarder.git)
