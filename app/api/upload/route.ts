@@ -1,29 +1,51 @@
 import { NextResponse } from "next/server";
-import path from "path";
-import fs from "fs";
+import { put } from "@vercel/blob";
+
+const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+const MAX_SIZE_BYTES = 4 * 1024 * 1024; // 4 MB
 
 export async function POST(req: Request) {
-  const formData = await req.formData();
-  const file = formData.get("file") as File;
+  try {
+    // Opsional tapi disarankan: salin pengecekan sesi & role === "ADMIN"
+    // dari file API admin kamu (misalnya /api/admin/orders/route.ts) ke sini
+    // supaya orang tanpa login tidak bisa upload file ke storage Blob kamu.
 
-  if (!file) {
-    return NextResponse.json({ error: "File tidak ada" }, { status: 400 });
+    const formData = await req.formData();
+    const file = formData.get("file");
+
+    if (!file || !(file instanceof File)) {
+      return NextResponse.json({ error: "File tidak ada" }, { status: 400 });
+    }
+
+    if (!ALLOWED_TYPES.includes(file.type)) {
+      return NextResponse.json(
+        { error: "Format file harus JPG, PNG, WebP, atau GIF" },
+        { status: 400 }
+      );
+    }
+
+    if (file.size > MAX_SIZE_BYTES) {
+      return NextResponse.json(
+        { error: "Ukuran gambar maksimal 4 MB" },
+        { status: 400 }
+      );
+    }
+
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
+    const fileName = `${Date.now()}-${safeName}`;
+
+    const blob = await put(`products/${fileName}`, file, {
+      access: "public",
+    });
+
+    return NextResponse.json({
+      url: blob.url,
+    });
+  } catch (error) {
+    console.error("Upload error:", error);
+    return NextResponse.json(
+      { error: "Gagal upload gambar" },
+      { status: 500 }
+    );
   }
-
-  const bytes = await file.arrayBuffer();
-  const buffer = Buffer.from(bytes);
-
-  const uploadDir = path.join(process.cwd(), "public/uploads");
-  if (!fs.existsSync(uploadDir)) {
-    fs.mkdirSync(uploadDir, { recursive: true });
-  }
-
-  const fileName = `${Date.now()}-${file.name}`;
-  const filePath = path.join(uploadDir, fileName);
-
-  fs.writeFileSync(filePath, buffer);
-
-  return NextResponse.json({
-    url: `/uploads/${fileName}`,
-  });
 }
