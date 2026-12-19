@@ -3,15 +3,16 @@ import { NextResponse } from "next/server";
 
 export async function POST(
   req: Request,
-  { params }: { params: { id: string } }
+  context: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await context.params;
     const body = await req.json();
 
     const image = await prisma.productImage.create({
       data: {
         url: body.url,
-        productId: Number(params.id),
+        productId: Number(id),
       },
     });
 
