@@ -2,6 +2,8 @@ import { prisma } from "@/lib/prisma";
 import UpdateStatusButton from "./UpdateStatusButton";
 import InputResi from "./InputResi";
 
+export const dynamic = "force-dynamic";
+
 export default async function AdminOrdersPage() {
   // Ambil semua order, urutkan dari yang terbaru
   const orders = await prisma.order.findMany({
