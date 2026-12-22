@@ -1,16 +1,25 @@
 import { notFound } from "next/navigation";
+import { prisma } from "@/lib/prisma";
 import ClientActions from "./ClientActions";
 import Navbar from "@/app/component/Navbar";
 import Footer from "@/app/component/Footers";
 
+export const dynamic = "force-dynamic";
+
 async function getProduct(id: string) {
-  // Pastikan URL fetch ini benar dan backend jalan
-  const res = await fetch(`http://localhost:3000/api/admin/products/${id}`, {
-    cache: "no-store",
+  const productId = Number(id);
+  if (Number.isNaN(productId)) return null;
+
+  const product = await prisma.product.findUnique({
+    where: { id: productId },
+    include: {
+      images: true,
+      category: true,
+      sizes: true,
+    },
   });
 
-  if (!res.ok) return null;
-  return res.json();
+  return product;
 }
 
 export default async function ProductDetailPage({
@@ -24,7 +33,7 @@ export default async function ProductDetailPage({
   if (!product) return notFound();
 
   // Helper untuk menangani field color/colors
-  const displayColor = product.color || product.colors;
+  const displayColor = product.colors || product.colors;
 
   return (
     <>
